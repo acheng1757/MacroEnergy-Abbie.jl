@@ -22,6 +22,7 @@ Pages = [
     "Guides/User Guide/user_add_asset.md",
     "Guides/User Guide/user_policy_constraints.md",
     "Guides/User Guide/user_asset_constraints.md",
+    "Guides/User Guide/user_grouped_capacity_constraints.md",
     "Guides/User Guide/user_settings.md",
     "Guides/User Guide/user_run_model.md",
     "Guides/User Guide/user_write_results.md",
@@ -87,7 +88,7 @@ Pages = [
     "Tutorials/0_getting_started.md",
     "Tutorials/1_running_macro.md",
     "Tutorials/2_multisector_modelling.md",
-    "Tutorials/3_advanced_features.md"
+    "Tutorials/3_macro_showcase.md"
 ]
 Depth = 2
 ```

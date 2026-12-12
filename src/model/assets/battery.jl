@@ -1,5 +1,6 @@
 struct Battery <: AbstractAsset
     id::AssetId
+    tags::AssetTags
     battery_storage::AbstractStorage{<:Electricity}
     discharge_edge::Edge{<:Electricity}
     charge_edge::Edge{<:Electricity}
@@ -30,7 +31,9 @@ function full_default_data(::Type{Battery}, id=missing)
             :charge_edge => @edge_data(
                 :efficiency => 1.0,
                 :commodity => "Electricity",
-                :StorageChargeLimitConstraint => true
+                :constraints => Dict{Symbol,Bool}(
+                    :StorageChargeLimitConstraint => true
+                )
             ),
             :discharge_edge => @edge_data(
                 :efficiency => 1.0,
@@ -87,10 +90,10 @@ end
         - existing_capacity: Float64
         - investment_cost: Float64
         - fixed_om_cost: Float64
-        - loss_fraction: Float64
+        - loss_fraction: Vector{Float64}
         - min_duration: Float64
         - max_duration: Float64
-        - min_storage_level: Float64
+        - min_storage_level: Vector{Float64}
         - min_capacity: Float64
         - max_capacity: Float64
         - constraints: Vector{AbstractTypeConstraint}
@@ -244,5 +247,5 @@ function make(asset_type::Type{Battery}, data::AbstractDict{Symbol,Any}, system:
         charge_efficiency * flow(battery_charge),
     )
 
-    return Battery(id, battery_storage, battery_discharge, battery_charge)
+    return Battery(id, asset_tags(data), battery_storage, battery_discharge, battery_charge)
 end

@@ -22,6 +22,7 @@ const pages = [
         "Getting Started" => "Tutorials/0_getting_started.md",
         "Running Macro" => "Tutorials/1_running_macro.md",
         "Multisector Modelling" => "Tutorials/2_multisector_modelling.md",
+        "Macro Showcase" => "Tutorials/3_macro_showcase.md",
     ],
     "Guides" => [
         "Introduction" => "Guides/guides_introduction.md",
@@ -33,6 +34,7 @@ const pages = [
             "Adding Assets" => "Guides/User Guide/user_add_asset.md",
             "Adding Policy constraints" => "Guides/User Guide/user_policy_constraints.md",
             "Adding Assets constraints" => "Guides/User Guide/user_asset_constraints.md",
+            "Grouped Capacity Constraints" => "Guides/User Guide/user_grouped_capacity_constraints.md",
             "Configuring Settings" => "Guides/User Guide/user_settings.md",
             "Running Models" => "Guides/User Guide/user_run_model.md",
             "Solution Modes" => "Guides/User Guide/user_solution_modes.md",
@@ -54,6 +56,7 @@ const pages = [
         "Developer Guide" => [
             "Creating a Constraint" => "Guides/Developer Guide/dev_create_constraint.md",
             "Type Hierarchy" => "Guides/Developer Guide/2_type_hierarchy.md",
+            "Running the Test Suite" => "Guides/Developer Guide/dev_running_tests.md",
         ],
     ],
     "Assets" => "Assets/assets_guide.md",
@@ -61,6 +64,10 @@ const pages = [
         "Introduction" => "Manual/manual_introduction.md",
         "Inputs" => "Manual/Inputs.md",
         "Time Data" => "Manual/TimeData.md",
+        "Preprocessing Inputs" => [
+            "Overview" => "Manual/Preprocessing.md",
+            "Time-Domain Reduction" => "Manual/Preprocessing/TimeDomainReduction.md",
+        ],
         "Timeseries" => "Manual/Timeseries.md",
         "Outputs" => [
             "Overview" => "Manual/Outputs.md",
@@ -69,6 +76,7 @@ const pages = [
             "Flows" => "Manual/outputs/flows.md",
             "Storage Level" => "Manual/outputs/storage_level.md",
             "Curtailment" => "Manual/outputs/curtailment.md",
+            "Losses" => "Manual/outputs/losses.md",
             "Non-Served Demand" => "Manual/outputs/non_served_demand.md",
             "Time Weights" => "Manual/outputs/time_weights.md",
             "Duals" => "Manual/outputs/duals.md",
@@ -76,6 +84,7 @@ const pages = [
             "Benders Convergence" => "Manual/outputs/benders.md",
             "Settings" => "Manual/outputs/settings_output.md",
             "Log File" => "Manual/outputs/log_file.md",
+            "Run Status" => "Manual/outputs/run_status.md",
         ],
         "System" => "Manual/System.md",
         "Model" => "Manual/Model.md",
@@ -95,6 +104,7 @@ const pages = [
             "Manual/assets/battery.md",
             "Manual/assets/beccselectricity.md",
             "Manual/assets/beccshydrogen.md",
+            "Manual/assets/constrainedfossilliquidfuels.md",
             "Manual/assets/downstreamemissions.md",
             "Manual/assets/electricdac.md",
             "Manual/assets/electricheating.md",
@@ -155,6 +165,7 @@ makedocs(;
         canonical="https://macroenergy.github.io/Macro/stable/",
         # sidebar_sitename = false,
         collapselevel=1,
+        mathengine=Documenter.MathJax3(),
     ),
     pages=pages,
 )

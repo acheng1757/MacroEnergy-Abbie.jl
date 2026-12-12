@@ -249,8 +249,8 @@ If [`MaxStorageLevelConstraint`](@ref max_storage_level_constraint_ref) or [`Min
 
 | Field | Type | Description | Units | Default |
 |--------------|---------|------------|----------------|----------|
-| `storage_max_storage_level` | Float64 | Maximum storage level as fraction of capacity | fraction | 1.0 |
-| `storage_min_storage_level` | Float64 | Minimum storage level as fraction of capacity | fraction | 0.0 |
+| `storage_max_storage_level` | Vector{Float64} | Maximum storage level as fraction of capacity | fraction | [1.0] |
+| `storage_min_storage_level` | Vector{Float64} | Minimum storage level as fraction of capacity | fraction | [0.0] |
 
 **Storage charge/discharge ratio constraint**
 
@@ -295,6 +295,7 @@ The `Battery` asset is defined as follows:
 ```julia
 struct Battery <: AbstractAsset
     id::AssetId
+    tags::AssetTags
     battery_storage::AbstractStorage{<:Electricity}
     discharge_edge::UnidirectionalEdge{<:Electricity}
     charge_edge::UnidirectionalEdge{<:Electricity}
@@ -486,14 +487,16 @@ Below is an example of an input file for a battery asset that sets up three batt
                         "can_retire": false,
                         "constraints": {
                             "CapacityConstraint": true,
-                            "StorageDischargeLimitConstraint": true,
-                            "StorageChargeLimitConstraint": true
+                            "StorageDischargeLimitConstraint": true
                         }
                     },
                     "charge_edge": {
                         "type": "Electricity",
                         "unidirectional": true,
-                        "has_capacity": false
+                        "has_capacity": false,
+                        "constraints": {
+                            "StorageChargeLimitConstraint": true
+                        }
                     }
                 }
             },

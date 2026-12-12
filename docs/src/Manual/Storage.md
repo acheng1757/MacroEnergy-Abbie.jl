@@ -36,7 +36,7 @@ While single period cycles are fine for storage which usually discharge within t
 
 ### Storage Outside of Assets
 
-`Storage` components can be used outside of Assets but there is no standard inputs file to do so currently. Most Users will be better served by using `Storage` components within Assets, as this allows for more complex interactions and configurations. However, it is possible to define `Storages` directly in the Julia script you use to build and solve your model. Please feel free to reach out to the developemnt team via a GitHub issue if you have a use case for this.
+`Storage` components can be used outside of Assets but there is no standard inputs file to do so currently. Most Users will be better served by using `Storage` components within Assets, as this allows for more complex interactions and configurations. However, it is possible to define `Storages` directly in the Julia script you use to build and solve your model. Please feel free to reach out to the development team via a GitHub issue if you have a use case for this.
 
 ### Key Concepts
 
@@ -54,7 +54,7 @@ While single period cycles are fine for storage which usually discharge within t
 `Storage` components have the following fields. When running a model, the fields are set by the input files. When creating an Asset, the defaults below can be altered using the `@storage_data` macro. The internal fields are used by Macro and are not intended to be set by users in most circumstances.
 
 !!! note "Units in Macro"
-    In the tables below, we have assumed that the Storage component compoent in question is storing energy, such as electricity or heat. Therefore the unit of storage is MWh. Please swap these for tonnes or other units as appropriate for your use case. We have also assumed that your System is using hour-long time steps. You can use any set of units as long as they are consistent across your operations and investment inputs.
+    In the tables below, we have assumed that the Storage component component in question is storing energy, such as electricity or heat. Therefore the unit of storage is MWh. Please swap these for tonnes or other units as appropriate for your use case. We have also assumed that your System is using hour-long time steps. You can use any set of units as long as they are consistent across your operations and investment inputs.
 
 ### Network Structure
 
@@ -105,8 +105,8 @@ While single period cycles are fine for storage which usually discharge within t
 |--------------------------|---------------------------|---------------------------------------|----------|----------|
 | `min_duration`           | Float64                   | Minimum storage duration              | hours    | 0.0      |
 | `max_duration`           | Float64                   | Maximum storage duration              | hours    | 0.0      |
-| `min_storage_level`      | Float64                   | Minimum storage level (fraction)      | fraction | 0.0      |
-| `max_storage_level`      | Float64                   | Maximum storage level (fraction)      | fraction | 1.0      |
+| `min_storage_level`      | Vector{Float64}           | Minimum storage level per timestep    | fraction | [0.0]    |
+| `max_storage_level`      | Vector{Float64}           | Maximum storage level per timestep    | fraction | [1.0]    |
 | `min_outflow_fraction`   | Float64                   | Minimum discharge rate (fraction)     | fraction | 0.0      |
 | `loss_fraction`          | Vector{Float64}           | Storage losses per timestep           | fraction | Float64[]|
 
@@ -293,8 +293,10 @@ Methods for accessing operational constraints and characteristics.
 |--------|-------------|-------------|
 | `loss_fraction(storage)` | Get storage loss profile | `Vector{Float64}` |
 | `loss_fraction(storage, t)` | Get storage loss at timestep t | `Float64` |
-| `min_storage_level(storage)` | Get minimum storage level | `Float64` |
-| `max_storage_level(storage)` | Get maximum storage level | `Float64` |
+| `min_storage_level(storage)` | Get minimum storage level | `Vector{Float64}` |
+| `max_storage_level(storage)` | Get maximum storage level | `Vector{Float64}` |
+| `min_storage_level(storage, t)` | Get minimum storage level at timestep t | `Float64` |
+| `max_storage_level(storage, t)` | Get maximum storage level at timestep t | `Float64` |
 | `min_duration(storage)` | Get minimum storage duration | `Float64` |
 | `max_duration(storage)` | Get maximum storage duration | `Float64` |
 | `min_outflow_fraction(storage)` | Get minimum discharge rate | `Float64` |
@@ -387,7 +389,9 @@ As Assets with two `Edges` with capacity, the standard JSON inputs for Battery A
             },
             "discharge_constraints": {
                 "CapacityConstraint": true,
-                "StorageDischargeLimitConstraint": true,
+                "StorageDischargeLimitConstraint": true
+            },
+            "charge_constraints": {
                 "StorageChargeLimitConstraint": true
             }
         }
@@ -421,8 +425,7 @@ Using the advanced input format makes it easier to understand the structure of t
                     "can_retire": false,
                     "constraints": {
                         "CapacityConstraint": true,
-                        "StorageDischargeLimitConstraint": true,
-                        "StorageChargeLimitConstraint": true
+                        "StorageDischargeLimitConstraint": true
                     }
                 },
                 "charge_edge": {
@@ -431,7 +434,10 @@ Using the advanced input format makes it easier to understand the structure of t
                     "variable_om_cost": 1,
                     "commodity": "Electricity",
                     "unidirectional": true,
-                    "has_capacity": false
+                    "has_capacity": false,
+                    "constraints": {
+                        "StorageChargeLimitConstraint": true
+                    }
                 }
             },
             "storage":{
@@ -489,13 +495,15 @@ Some users may find it more straightforward to use some elements of the advanced
                     "efficiency": 0.92,
                     "constraints": {
                         "CapacityConstraint": true,
-                        "StorageDischargeLimitConstraint": true,
-                        "StorageChargeLimitConstraint": true
+                        "StorageDischargeLimitConstraint": true
                     }
                 },
                 "charge_edge": {
                     "efficiency": 0.92,
                     "variable_om_cost": 1,
+                    "constraints": {
+                        "StorageChargeLimitConstraint": true
+                    }
                 }
             }
         }
@@ -529,6 +537,7 @@ Constructing this Asset requires internal and external `Edges`. Under our formul
 ```julia
 struct GasStorage{T} <: AbstractAsset
     id::AssetId
+    tags::AssetTags
     pump_transform::Transformation
     gas_storage::AbstractStorage{<:T}
     charge_edge::UnidirectionalEdge{<:T}

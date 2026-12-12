@@ -14,6 +14,16 @@ MacroEnergy.all_constraints
 MacroEnergy.all_constraints_types
 ```
 
+## `array_container`
+```@docs
+MacroEnergy.array_container
+```
+
+## `add_flow_to_vertex_balances!`
+```@docs
+MacroEnergy.add_flow_to_vertex_balances!
+```
+
 ## `asset_ids`
 ```@docs
 MacroEnergy.asset_ids
@@ -34,9 +44,39 @@ MacroEnergy.balance_data
 MacroEnergy.build_period_planning!
 ```
 
+## `check_myopic_capacity_outputs`
+```@docs
+MacroEnergy.check_myopic_capacity_outputs
+```
+
 ## `create_output_path`
 ```@docs
 MacroEnergy.create_output_path
+```
+
+## `define_flow_pos_neg!`
+```@docs
+MacroEnergy.define_flow_pos_neg!
+```
+
+## `set_at_path!`
+```@docs
+MacroEnergy.set_at_path!
+```
+
+## `_dense_axis_array_type`
+```@docs
+MacroEnergy._dense_axis_array_type
+```
+
+## `has_usable_duals`
+```@docs
+MacroEnergy.has_usable_duals
+```
+
+## `dual_or_nan`
+```@docs
+MacroEnergy.dual_or_nan
 ```
 
 ## `ensure_duals_available!`
@@ -99,6 +139,16 @@ MacroEnergy.get_edges
 MacroEnergy.get_output_layout
 ```
 
+## `get_output_format`
+```@docs
+MacroEnergy.get_output_format
+```
+
+## `get_output_significant_digits`
+```@docs
+MacroEnergy.get_output_significant_digits
+```
+
 ## `get_value`
 ```@docs
 MacroEnergy.get_value
@@ -129,6 +179,16 @@ MacroEnergy.find_available_path
 MacroEnergy.find_node
 ```
 
+## `find_output_file`
+```@docs
+MacroEnergy.find_output_file
+```
+
+## `full_timeseries_file`
+```@docs
+MacroEnergy.full_timeseries_file
+```
+
 ## `has_tdr`
 
 ```@docs
@@ -150,6 +210,16 @@ MacroEnergy.json_to_csv
 MacroEnergy.location_ids
 ```
 
+## `output_enabled`
+```@docs
+MacroEnergy.output_enabled
+```
+
+## `output_file`
+```@docs
+MacroEnergy.output_file
+```
+
 ## `print_struct_info`
 ```@docs
 MacroEnergy.print_struct_info
@@ -165,6 +235,16 @@ MacroEnergy.reconstruct_benders_variable
 MacroEnergy.reconstruct_timeseries
 ```
 
+## `release_model_references!`
+```@docs
+MacroEnergy.release_model_references!
+```
+
+## `release_model!`
+```@docs
+MacroEnergy.release_model!
+```
+
 ## `reshape_wide`
 ```@docs
 MacroEnergy.reshape_wide
@@ -173,6 +253,11 @@ MacroEnergy.reshape_wide
 ## `reshape_long`
 ```@docs
 MacroEnergy.reshape_long
+```
+
+## `round_float_columns!`
+```@docs
+MacroEnergy.round_float_columns!
 ```
 
 ## `search_assets`
@@ -208,6 +293,11 @@ MacroEnergy.struct_info
 ## `timestepbefore`
 ```@docs
 MacroEnergy.timestepbefore
+```
+
+## `translate_deprecated_settings`
+```@docs
+MacroEnergy.translate_deprecated_settings
 ```
 
 # Benders Utility Functions

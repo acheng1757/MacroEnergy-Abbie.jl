@@ -9,6 +9,11 @@ Pages = ["4_writing_output.md"]
 MacroEnergy.get_optimal_capacity
 ```
 
+## `get_capacity_results`
+```@docs
+MacroEnergy.get_capacity_results
+```
+
 ## `get_detailed_costs`
 ```@docs
 MacroEnergy.get_detailed_costs
@@ -22,6 +27,11 @@ MacroEnergy.get_detailed_costs_benders
 ## `get_optimal_curtailment`
 ```@docs
 MacroEnergy.get_optimal_curtailment
+```
+
+## `get_optimal_losses`
+```@docs
+MacroEnergy.get_optimal_losses
 ```
 
 ## `get_optimal_discounted_costs`
@@ -75,6 +85,24 @@ MacroEnergy._write_benders_period_outputs
 MacroEnergy.write_capacity
 ```
 
+## `write_capex`
+
+```@docs
+MacroEnergy.write_capex
+```
+
+## `get_capex`
+
+```@docs
+MacroEnergy.get_capex
+```
+
+## `write_capacity_summary`
+
+```@docs
+MacroEnergy.write_capacity_summary
+```
+
 ## `write_co2_cap_duals`
 ```@docs
 MacroEnergy.write_co2_cap_duals
@@ -89,6 +117,11 @@ MacroEnergy.write_costs
 ## `write_curtailment`
 ```@docs
 MacroEnergy.write_curtailment
+```
+
+## `write_losses`
+```@docs
+MacroEnergy.write_losses
 ```
 
 ## `write_detailed_costs`

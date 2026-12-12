@@ -2,10 +2,9 @@ module TestWorkflow
 
 using Test
 using HiGHS
-using Pkg
 using JuMP
-try Pkg.add("Gurobi"); using Gurobi; catch e end
 using CSV, DataFrames, JSON3
+import MacroEnergy
 import MacroEnergy:
     System,
     AbstractEdge,
@@ -53,6 +52,7 @@ import MacroEnergy:
     write_storage_level,
     write_full_timeseries,
     write_balance_duals,
+    duckdb_read,
     has_tdr,
     typesymbol,
     unidirectional
@@ -62,7 +62,8 @@ include("utilities.jl")
 include("test_timedata.jl")
 const test_path = joinpath(@__DIR__, "test_inputs")
 const system_data_true_path = joinpath(@__DIR__, "test_inputs/system_data_true.json")
-const optim = is_gurobi_available() ? Gurobi.Optimizer : HiGHS.Optimizer
+const gurobi_available = is_gurobi_available()
+const optim = gurobi_available ? Gurobi.Optimizer : HiGHS.Optimizer
 const obj_true = 1.551272176298086e11
 
 function test_configure_settings(data::NamedTuple, data_true::T) where {T<:JSON3.Object}
@@ -239,7 +240,7 @@ function test_load(s_in::AbstractStorage{T}, s_true::S) where {T<:Commodity,S<:J
     @test s_in.can_retire == get(s_true, :can_retire, false)
     @test s_in.investment_cost == get(s_true, :investment_cost, 0.0)
     @test s_in.fixed_om_cost == get(s_true, :fixed_om_cost, 0.0)
-    @test s_in.min_storage_level == get(s_true, :min_storage_level, 0.0)
+    @test s_in.min_storage_level == get(s_true, :min_storage_level, [0.0])
     @test s_in.min_duration == get(s_true, :min_duration, 0.0)
     @test s_in.max_duration == get(s_true, :max_duration, 0.0)
     @test s_in.loss_fraction == Float64[]
@@ -351,6 +352,7 @@ function test_writing_outputs(case,model)
     isfile("test_curtailment.csv") && rm("test_curtailment.csv")  # clean up
 
     test_full_timeseries(case)
+    test_full_timeseries_formats(case)
 
     return nothing
 end
@@ -439,7 +441,63 @@ function test_full_timeseries(case)
     rm(results_dir; recursive=true)
     system.settings = saved_settings
     return nothing
-end 
+end
+
+# Full time series follow OutputFormat, OutputSignificantDigits and WriteOutputs,
+# with one exception: the default "csv" in long layout is written as .csv.gz
+function test_full_timeseries_formats(case)
+    system = case.systems[1]
+    saved_settings = system.settings
+    output_settings(; kwargs...) = merge(saved_settings,
+        (OutputLayout="long", OutputFormat="csv", WriteOutputs=(;), OutputSignificantDigits=nothing), (; kwargs...))
+
+    try
+        mktempdir() do results_dir
+            fullts_files(name) = sort(readdir(joinpath(results_dir, name, "full_time_series")))
+
+            system.settings = output_settings()
+            write_full_timeseries(joinpath(results_dir, "default"), system, 1.0, 1.0)
+            default_files = fullts_files("default")
+
+            system.settings = output_settings(OutputFormat="parquet", OutputSignificantDigits=4, WriteOutputs=(Curtailment=false,))
+            write_full_timeseries(joinpath(results_dir, "compact"), system, 1.0, 1.0)
+            compact_files = fullts_files("compact")
+
+            @testset "Full timeseries — output formats and switches" begin
+                # Long-layout tables are compressed; balance duals are always wide, so they stay .csv
+                @test "flows.csv.gz" in default_files
+                @test "curtailment.csv.gz" in default_files
+                @test "balance_duals.csv" in default_files
+                @test all(f -> endswith(f, ".csv.gz") || f == "balance_duals.csv", default_files)
+
+                # Every table as Parquet, except the switched-off curtailment
+                @test !any(startswith("curtailment."), compact_files)
+                @test compact_files == sort([replace(f, r"\.csv(\.gz)?$" => ".parquet")
+                                             for f in default_files if !startswith(f, "curtailment.")])
+
+                # Same rows and labels; values rounded to 4 significant digits
+                for f in compact_files
+                    base = first(split(f, '.'))
+                    default_df = duckdb_read(joinpath(results_dir, "default", "full_time_series", only(filter(startswith("$base."), default_files))))
+                    compact_df = duckdb_read(joinpath(results_dir, "compact", "full_time_series", f))
+                    @test names(compact_df) == names(default_df)
+                    @test nrow(compact_df) == nrow(default_df)
+                    for col in names(default_df)
+                        expected, actual = default_df[!, col], compact_df[!, col]
+                        if nonmissingtype(eltype(expected)) <: AbstractFloat
+                            @test all(isequal.(actual, passmissing(x -> round(x; sigdigits=4)).(expected)))
+                        else
+                            @test isequal(actual, expected)
+                        end
+                    end
+                end
+            end
+        end
+    finally
+        system.settings = saved_settings
+    end
+    return nothing
+end
 
 function test_workflow()
     @testset "Struct Creation Tests" begin

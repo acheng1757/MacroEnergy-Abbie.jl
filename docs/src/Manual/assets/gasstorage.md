@@ -258,8 +258,8 @@ If [`MaxStorageLevelConstraint`](@ref max_storage_level_constraint_ref) or [`Min
 
 | Field | Type | Description | Units | Default |
 |--------------|---------|------------|----------------|----------|
-| `storage_max_storage_level` | Float64 | Maximum storage level as fraction of capacity | fraction | 1.0 |
-| `storage_min_storage_level` | Float64 | Minimum storage level as fraction of capacity | fraction | 0.0 |
+| `storage_max_storage_level` | Vector{Float64} | Maximum storage level as fraction of capacity | fraction | [1.0] |
+| `storage_min_storage_level` | Vector{Float64} | Minimum storage level as fraction of capacity | fraction | [0.0] |
 
 **Minimum flow constraint**
 
@@ -288,6 +288,7 @@ The `GasStorage` asset is defined as follows:
 ```julia
 struct GasStorage{T} <: AbstractAsset
     id::AssetId
+    tags::AssetTags
     pump_transform::Transformation
     gas_storage::AbstractStorage{<:T}
     charge_edge::UnidirectionalEdge{<:T}
