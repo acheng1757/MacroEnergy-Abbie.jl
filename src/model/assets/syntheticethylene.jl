@@ -178,7 +178,6 @@ function make(asset_type::Type{SyntheticEthylene}, data::AbstractDict{Symbol,Any
             (data[:edges][natgas_production_edge_key], key),
             (data[:edges][natgas_production_edge_key], Symbol("natgas_production_", key)),
             (data, Symbol("natgas_production_", key)),
-            (data, key), 
         ]
     )
     natgas_production_start_node = synthetic_ethylene_transform
@@ -206,7 +205,6 @@ function make(asset_type::Type{SyntheticEthylene}, data::AbstractDict{Symbol,Any
             (data[:edges][ethylene_production_edge_key], key),
             (data[:edges][ethylene_production_edge_key], Symbol("ethylene_production_", key)),
             (data, Symbol("ethylene_production_", key)),
-            (data, key), 
         ]
     )
     ethylene_production_start_node = synthetic_ethylene_transform
